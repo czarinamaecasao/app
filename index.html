@@ -1,0 +1,216 @@
+import React, { useState, useEffect } from 'react';
+import { Heart, Wind, BookOpen, BarChart3, Settings, Quote } from 'lucide-react';
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('home');
+  const [mood, setMood] = useState(null);
+  const [breathingStep, setBreathingStep] = useState(0);
+  const [isBreathing, setIsBreathing] = useState(false);
+  const [feedback, setFeedback] = useState({ rating: 0, comment: '' });
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  const mentalHealthQuotes = [
+    { text: "Your mental health is a priority. Your happiness is an essential. Your self-care is a necessity.", author: "Unknown" },
+    { text: "You don’t have to see the whole staircase, just take the first step.", author: "Martin Luther King Jr." },
+    { text: "Self-care is how you take your power back.", author: "Lalah Delia" },
+    { text: "It is not the mountain we conquer, but ourselves.", author: "Sir Edmund Hillary" },
+    { text: "Deep breathing is our nervous system's love language.", author: "Dr. Lauren Fogel Mersy" },
+    { text: "Healing takes time, and asking for help is a courageous step.", author: "Unknown" }
+  ];
+
+  // Rotate quotes every 10 seconds
+  useEffect(() => {
+    const quoteTimer = setInterval(() => {
+      setQuoteIndex((prev) => (prev + 1) % mentalHealthQuotes.length);
+    }, 10000);
+    return () => clearInterval(quoteTimer);
+  }, []);
+
+  // Breathing Exercise Logic
+  useEffect(() => {
+    let timer;
+    if (isBreathing) {
+      timer = setInterval(() => {
+        setBreathingStep((prev) => (prev + 1) % 4);
+      }, 4000);
+    } else {
+      setBreathingStep(0);
+    }
+    return () => clearInterval(timer);
+  }, [isBreathing]);
+
+  const breathingInstructions = [
+    { text: "Inhale slowly...", color: "bg-blue-400", scale: "scale-125" },
+    { text: "Hold your breath...", color: "bg-teal-400", scale: "scale-125" },
+    { text: "Exhale slowly...", color: "bg-indigo-400", scale: "scale-100" },
+    { text: "Pause...", color: "bg-slate-400", scale: "scale-100" }
+  ];
+
+  const likertScales = [
+    { weight: 5, label: "Very Effective", range: "4.21 – 5.00" },
+    { weight: 4, label: "Effective", range: "3.41 – 4.20" },
+    { weight: 3, label: "Moderately Effective", range: "2.61 – 3.40" },
+    { weight: 2, label: "Less Effective", range: "1.81 – 2.60" },
+    { weight: 1, label: "Not Effective", range: "1.00 – 1.80" }
+  ];
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'home':
+        return (
+          <div className="space-y-6 animate-in fade-in duration-700">
+            <header className="py-4">
+              <h1 className="text-2xl font-bold text-slate-800">Welcome Back</h1>
+              <p className="text-slate-500 text-sm">MindEase Support System</p>
+            </header>
+
+            {/* Dynamic Quote Section */}
+            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-6 rounded-3xl text-white shadow-lg relative overflow-hidden group">
+              <Quote className="absolute -top-2 -left-2 w-12 h-12 text-white/10 rotate-12" />
+              <div className="relative z-10 space-y-3">
+                <p className="text-lg font-medium leading-relaxed italic">
+                  "{mentalHealthQuotes[quoteIndex].text}"
+                </p>
+                <p className="text-indigo-100 text-sm font-semibold">— {mentalHealthQuotes[quoteIndex].author}</p>
+              </div>
+            </div>
+
+            <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+              <h2 className="text-md font-semibold mb-4 text-slate-700 uppercase tracking-wider">Pre-Test: Current Stress Level</h2>
+              <div className="flex justify-between">
+                {['😔', '😐', '🙂', '😊', '🤩'].map((emoji, idx) => (
+                  <button 
+                    key={idx}
+                    onClick={() => setMood(idx)}
+                    className={`text-3xl p-3 rounded-2xl transition-all ${mood === idx ? 'bg-indigo-100 scale-110 shadow-inner' : 'hover:bg-slate-50'}`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <button onClick={() => setActiveTab('breathe')} className="bg-blue-50 p-6 rounded-3xl flex flex-col items-center space-y-3 border border-blue-100 hover:shadow-md transition-all">
+                <div className="bg-blue-500 p-3 rounded-2xl text-white"><Wind size={24} /></div>
+                <span className="font-bold text-blue-700">Breathing</span>
+              </button>
+              <button onClick={() => setActiveTab('journal')} className="bg-purple-50 p-6 rounded-3xl flex flex-col items-center space-y-3 border border-purple-100 hover:shadow-md transition-all">
+                <div className="bg-purple-500 p-3 rounded-2xl text-white"><BookOpen size={24} /></div>
+                <span className="font-bold text-purple-700">Journal</span>
+              </button>
+            </div>
+          </div>
+        );
+
+      case 'breathe':
+        return (
+          <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-12">
+            <div className={`w-56 h-56 rounded-full flex items-center justify-center transition-all duration-[4000ms] ease-in-out ${breathingInstructions[breathingStep].color} ${isBreathing ? breathingInstructions[breathingStep].scale : 'scale-100 shadow-xl border-4 border-white'}`}>
+              <span className="text-white font-bold text-xl text-center px-4 drop-shadow-md">
+                {isBreathing ? breathingInstructions[breathingStep].text : "Ready to Relax?"}
+              </span>
+            </div>
+            <div className="text-center space-y-4">
+              <button onClick={() => setIsBreathing(!isBreathing)} className={`px-12 py-4 rounded-full font-bold shadow-xl text-lg transition-all ${isBreathing ? 'bg-slate-200 text-slate-700' : 'bg-indigo-600 text-white hover:bg-indigo-700'}`}>
+                {isBreathing ? "Finish Session" : "Start 4-4-4 Technique"}
+              </button>
+              <p className="text-slate-400 text-sm">Research Intervention: Tool A</p>
+            </div>
+          </div>
+        );
+
+      case 'journal':
+        return (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-slate-800">Reflection Journal</h2>
+            <div className="bg-amber-50 p-4 rounded-2xl border border-amber-100">
+              <p className="text-amber-800 text-sm italic">Prompt: "Describe the factors causing you stress today."</p>
+            </div>
+            <textarea className="w-full h-64 p-5 rounded-3xl border border-slate-200 focus:ring-4 focus:ring-purple-100 outline-none transition-all resize-none shadow-inner" placeholder="Start typing your thoughts..." />
+            <button className="w-full bg-purple-600 text-white py-4 rounded-3xl font-bold shadow-lg hover:bg-purple-700">Save to Log</button>
+          </div>
+        );
+
+      case 'survey':
+        return (
+          <div className="space-y-6">
+            <div className="space-y-1">
+              <h2 className="text-2xl font-bold text-slate-800">Post-Test Survey</h2>
+              <p className="text-slate-500 text-sm">Effectiveness Feedback (Chapter 3 Scale)</p>
+            </div>
+            
+            <div className="space-y-3">
+              {likertScales.map((item) => (
+                <button
+                  key={item.weight}
+                  onClick={() => setFeedback({...feedback, rating: item.weight})}
+                  className={`w-full p-4 rounded-2xl border text-left flex justify-between items-center transition-all ${feedback.rating === item.weight ? 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-200 shadow-sm' : 'border-slate-100 bg-white hover:border-slate-300'}`}
+                >
+                  <div>
+                    <span className="font-bold text-slate-800">{item.label}</span>
+                    <p className="text-xs text-slate-400">Mean Range: {item.range}</p>
+                  </div>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold ${feedback.rating === item.weight ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'}`}>
+                    {item.weight}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-4 space-y-2">
+              <label className="text-sm font-semibold text-slate-700 uppercase">Qualitative Feedback</label>
+              <textarea className="w-full h-24 p-4 rounded-2xl border border-slate-200 bg-slate-50 shadow-inner" placeholder="Describe your experience with the app's usability..." />
+            </div>
+
+            <button className="w-full bg-emerald-600 text-white py-4 rounded-3xl font-bold shadow-xl hover:bg-emerald-700 transition-colors">
+              Submit Final Response
+            </button>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex justify-center items-center p-4 font-sans text-slate-900">
+      <div className="w-full max-w-md bg-white h-[850px] rounded-[3rem] shadow-2xl overflow-hidden relative border-[12px] border-slate-900 flex flex-col">
+        
+        <div className="px-8 pt-12 pb-4 flex justify-between items-center bg-white sticky top-0 z-10">
+          <div className="flex items-center space-x-2">
+            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+              <Heart size={20} fill="currentColor" />
+            </div>
+            <span className="font-extrabold text-xl tracking-tighter text-slate-800">MindEase</span>
+          </div>
+          <button className="bg-slate-50 p-2 rounded-full text-slate-400"><Settings size={20} /></button>
+        </div>
+
+        <main className="flex-1 px-8 pb-32 overflow-y-auto no-scrollbar">
+          {renderContent()}
+        </main>
+
+        <nav className="absolute bottom-6 left-6 right-6 bg-slate-900/95 backdrop-blur-md rounded-[2.5rem] p-2 flex justify-between items-center shadow-2xl">
+          {[
+            { id: 'home', icon: Heart },
+            { id: 'breathe', icon: Wind },
+            { id: 'journal', icon: BookOpen },
+            { id: 'survey', icon: BarChart3 }
+          ].map((tab) => (
+            <button 
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`p-4 rounded-full transition-all duration-300 ${activeTab === tab.id ? 'bg-white text-slate-900 scale-110 shadow-lg' : 'text-slate-500 hover:text-slate-300'}`}
+            >
+              <tab.icon size={22} />
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+  );
+};
+
+export default App;
